@@ -220,7 +220,22 @@ claude mcp add --transport http truescrape "https://api.truescrape.com/mcp?platf
 ```
 
 Tools can be listed without a key, so you can inspect them before signing up;
-calling one needs the key.
+calling one needs the key or a sign-in.
+
+**Sign in instead of pasting a key.** Remote connectors (ChatGPT, Claude,
+Gemini) and any client that speaks MCP OAuth 2.1 can connect to
+`https://api.truescrape.com/mcp` with no header. The client opens a TrueScrape
+consent page, you sign in, and it receives a token scoped to that one server.
+In Claude Code, add the URL without `--header`, then run `/mcp` to sign in:
+
+```bash
+claude mcp add --transport http truescrape https://api.truescrape.com/mcp --scope user
+```
+
+Calls bill the same account either way. Revoke a connected app under
+Integrations in the dashboard. Keys keep working, as `x-api-key` or
+`Authorization: Bearer YOUR_KEY`; an OAuth token works on `/mcp` only, never on
+the HTTP API.
 
 The server advertises its URL, transport and auth header at
 `https://api.truescrape.com/.well-known/mcp`; `agent add` reads that rather

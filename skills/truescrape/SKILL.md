@@ -16,7 +16,8 @@ Three ways in, all serving the same endpoints with the same billing:
 - **MCP**: `POST https://api.truescrape.com/mcp`, discoverable at `/.well-known/mcp`
 
 **Auth:** the header `x-api-key: $TRUESCRAPE_API_KEY` on every request. Keys
-are at https://truescrape.com/dashboard.
+are at https://truescrape.com/dashboard. The MCP endpoint also accepts a browser
+sign-in (OAuth 2.1) with no key; that token works on `/mcp` only, not the HTTP API.
 **Base URL:** `TRUESCRAPE_BASE_URL`, default `https://api.truescrape.com`.
 The CLI reads both variables; `truescrape auth login` stores a key instead.
 
