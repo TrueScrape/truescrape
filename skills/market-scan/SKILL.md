@@ -35,6 +35,10 @@ page is charged.
 | Amazon listings | `truescrape amazon search --query` | `amazon_search` |
 | Walmart listings | `truescrape walmart search --query` | `walmart_search` |
 
+Over MCP (OAuth 2.1 Google Sign-In or `x-api-key`), if your connection uses
+`?platforms=` and omits one of these sources, discover it with `explore_tools`
+and run it with `call_tool`.
+
 Pick the social sources that fit the category, and leave out the ones that do not.
 
 This skill uses store search results only. Amazon product and offer pages are not part of

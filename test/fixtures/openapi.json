@@ -1280,6 +1280,10 @@
               "null"
             ]
           },
+          "linkUrl": {
+            "description": "The page this post links to, when it is a link post. Absent on a post with no link.",
+            "type": "string"
+          },
           "title": {
             "type": [
               "string",
@@ -4545,7 +4549,7 @@
     "/v1/bilibili/video": {
       "get": {
         "summary": "Video files and details",
-        "description": "A public Bilibili video's mp4 address (up to 720p), description, tags, duration and first frame. For a multi-part video, `?p=` in the URL selects the part. The title, the uploader, the counts and the upload date are null. The mp4 address expires 2 hours after it is issued.\n**Cost:** 1 credit per live request.\n**Cache hits cost 0 credits.**\nFailed and empty responses are never charged.",
+        "description": "A public Bilibili video's mp4 address and duration, from a bilibili.com or bilibili.tv link. On bilibili.com the file is up to 720p, the response adds the description, tags and first frame, and for a multi-part video `?p=` in the URL selects the part. On bilibili.tv the file is 360p. The title, the uploader, the counts and the upload date are null. The mp4 address expires 2 hours after it is issued.\n**Cost:** 1 credit per live request.\n**Cache hits cost 0 credits.**\nFailed and empty responses are never charged.",
         "operationId": "bilibili_video",
         "tags": [
           "bilibili"
@@ -4563,7 +4567,7 @@
             "in": "query",
             "required": true,
             "schema": {
-              "description": "BV id (BV1GJ411x7h7) or a bilibili.com/video/BV… URL",
+              "description": "BV id (BV1GJ411x7h7), a bilibili.com/video/BV… URL, or a bilibili.tv/video/<id> URL",
               "type": "string"
             }
           },
@@ -7031,6 +7035,10 @@
                             "null"
                           ]
                         },
+                        "linkUrl": {
+                          "description": "The page this post links to, when it is a link post. Absent on a post with no link.",
+                          "type": "string"
+                        },
                         "title": {
                           "type": [
                             "string",
@@ -9080,6 +9088,10 @@
                             "string",
                             "null"
                           ]
+                        },
+                        "linkUrl": {
+                          "description": "The page this post links to, when it is a link post. Absent on a post with no link.",
+                          "type": "string"
                         },
                         "title": {
                           "type": [
@@ -15215,7 +15227,7 @@
     "/v1/find-social-profiles": {
       "get": {
         "summary": "Find a creator's other social profiles",
-        "description": "Starts from one public profile and reports the other accounts that profile can be shown to own: profiles it links to directly, profiles reached through a recognised link-in-bio page (Linktree, Komi, Pillar, Lnk.Bio, LinkMe), and same-handle accounts on the other supported platforms that link back to the source or share a website only the owner controls. Covers Instagram, TikTok, YouTube, X and Facebook. A same-handle account with no corroboration is reported under `candidates`, never as a profile: the handle matching is a fact handed over, not a claim. There is no search-engine discovery and no display-name matching; neither is evidence of ownership. Every result carries the evidence type it rests on. Each entry in `failures` carries the inner error’s `code` and `message`, so \"we checked and found nothing\" (`upstream_not_found`, `empty_result`) stays distinguishable from \"we could not check\" (`upstream_unavailable`, `not_configured`); only the second kind sets `partial`. Not covered: any platform outside the five, and links a creator has not published. An X/Twitter source can only be resolved by same-handle probing, because X exposes no bio links at all to a logged-out caller. The 20-second budget stops the composite scheduling new inner fetches; it does not abort one already in flight, so a slow leg is reported as a timeout while its request finishes unread. Link-in-bio expansion is verified against fixtures only, because no channel sampled live from our network published a link-in-bio URL to expand. A `partial: true` answer is cached for the same seven days as a complete one, so pass `cache_max_age=0` to refetch after a transient failure rather than being served the gap for a week. Pricing is per source checked: the 10 credits buy the legs this call runs (the starting profile, each link-in-bio page expanded, and each same-handle probe), and a leg listed in `unchecked` is not charged for, so a partial answer costs `ceil(10 x legs answered / legs attempted)` and never more than 10. **Any response with an empty `profiles` AND an empty `candidates` costs nothing at all**, whatever `unchecked` says: an answer carrying no account has delivered nothing to charge for, and the `unchecked` disclosure ships free. When every leg was checked and none carries another account that free answer is an `empty_result`; when nothing beyond the starting profile could be checked it is an error, because \"no other accounts\" would then be a fact we did not establish.\n**Cost:** 10 credits per live request.\n**Cache hits cost 0 credits.**\nFailed and empty responses are never charged.",
+        "description": "Find verified cross-platform accounts and username candidates starting from one public profile on Instagram, TikTok, YouTube, X, or Facebook. Expands direct bio links and link-in-bio pages (Linktree, Komi, Pillar, Lnk.Bio, LinkMe) into `profiles` with evidence; uncorroborated same-handle accounts sit in `candidates`. Unchecked legs in `failures` carry no charge, and empty answers are free; pass `cache_max_age=0` to retry a `partial: true` result.\n**Cost:** 10 credits per live request.\n**Cache hits cost 0 credits.**\nFailed and empty responses are never charged.",
         "operationId": "identity_findSocialProfiles",
         "tags": [
           "identity"
@@ -15386,6 +15398,7 @@
                                   "missing_api_key",
                                   "invalid_api_key",
                                   "revoked_api_key",
+                                  "invalid_oauth_token",
                                   "account_suspended",
                                   "endpoint_not_permitted",
                                   "insufficient_credits",
@@ -15429,6 +15442,7 @@
                                   "missing_api_key",
                                   "invalid_api_key",
                                   "revoked_api_key",
+                                  "invalid_oauth_token",
                                   "account_suspended",
                                   "endpoint_not_permitted",
                                   "insufficient_credits",
@@ -15855,6 +15869,10 @@
                             "string",
                             "null"
                           ]
+                        },
+                        "linkUrl": {
+                          "description": "The page this post links to, when it is a link post. Absent on a post with no link.",
+                          "type": "string"
                         },
                         "title": {
                           "type": [
@@ -16480,6 +16498,10 @@
                                   "string",
                                   "null"
                                 ]
+                              },
+                              "linkUrl": {
+                                "description": "The page this post links to, when it is a link post. Absent on a post with no link.",
+                                "type": "string"
                               },
                               "title": {
                                 "type": [
@@ -17866,6 +17888,10 @@
                                   "null"
                                 ]
                               },
+                              "linkUrl": {
+                                "description": "The page this post links to, when it is a link post. Absent on a post with no link.",
+                                "type": "string"
+                              },
                               "title": {
                                 "type": [
                                   "string",
@@ -18346,6 +18372,10 @@
                                   "string",
                                   "null"
                                 ]
+                              },
+                              "linkUrl": {
+                                "description": "The page this post links to, when it is a link post. Absent on a post with no link.",
+                                "type": "string"
                               },
                               "title": {
                                 "type": [
@@ -21088,7 +21118,7 @@
     "/v1/instagram/hashtag-posts": {
       "get": {
         "summary": "Posts under a hashtag",
-        "description": "Posts carrying a hashtag. `tab=top` is Instagram's ranking (one fixed page, no cursor); `tab=recent` is chronological and paginates. Falls back to the server-rendered tag page when the JSON surface declines, which returns the top grid only. Set `extra_fetch=true` to fill each post's publish date, like and comment counts and caption from its own page: 1 credit per item fetched, up to the page size.\n**Cost:** 1 credit per live request.\n**Cache hits cost 0 credits.**\nFailed and empty responses are never charged.",
+        "description": "Posts carrying a hashtag: the top posts Instagram shows a logged-out visitor on the tag page, one page with no cursor. `tab=recent` returns the same top posts, because Instagram serves its chronological list only to signed-in viewers. Instagram shows some tags only to signed-in viewers; those answer that the tag is not publicly available, and are not charged. Set `extra_fetch=true` to fill each post's publish date, like and comment counts and caption from its own page: 1 credit per item fetched, up to the page size.\n**Cost:** 1 credit per live request.\n**Cache hits cost 0 credits.**\nFailed and empty responses are never charged.",
         "operationId": "instagram_hashtagPosts",
         "tags": [
           "instagram"
@@ -21115,7 +21145,7 @@
             "in": "query",
             "required": false,
             "schema": {
-              "description": "Instagram's ranking, or chronological",
+              "description": "Kept for compatibility: both return the top posts",
               "default": "top",
               "type": "string",
               "enum": [
@@ -21129,7 +21159,7 @@
             "in": "query",
             "required": false,
             "schema": {
-              "description": "`pagination.cursor` from a previous response. `recent` only",
+              "description": "Ignored: the tag page has no further page for a logged-out visitor",
               "type": "string"
             }
           },
@@ -21621,7 +21651,7 @@
     "/v1/instagram/post": {
       "get": {
         "summary": "Post or reel details",
-        "description": "One public post, reel or carousel with its caption, media URLs and engagement counts. Falls back to Instagram's public embed payload when the web client's persisted query is unavailable, so a Meta client release degrades this rather than breaking it. Play counts arrive in this same request, so there is no second fetch to skip and no play-count parameter to pass.\n**Cost:** 1 credit per live request.\n**Cache hits cost 0 credits.**\nFailed and empty responses are never charged.",
+        "description": "One public post, reel or carousel with its caption, video/image `mediaUrls` (for playback or download) and engagement counts. Falls back to Instagram's public embed payload when the web client's persisted query is unavailable, so a Meta client release degrades this rather than breaking it. Play counts arrive in this same request, so there is no second fetch to skip and no play-count parameter to pass.\n**Cost:** 1 credit per live request.\n**Cache hits cost 0 credits.**\nFailed and empty responses are never charged.",
         "operationId": "instagram_post",
         "tags": [
           "instagram"
@@ -25987,7 +26017,7 @@
     "/v1/linkedin/company/posts": {
       "get": {
         "summary": "Company posts",
-        "description": "Recent posts from a company page, with reaction and comment counts. Read from the company page itself: LinkedIn's dedicated /posts/ tab is behind the sign-in wall, but the same updates render on the public page. That caps the result at roughly the last ten posts. There is no logged-out pagination, so `hasMore` is always false. Posts by members that the company features carry that member as the author.\n**Cost:** 1 credit per live request.\n**Cache hits cost 0 credits.**\nFailed and empty responses are never charged.",
+        "description": "Recent posts from a company page, with reaction and comment counts. Supports pagination up to 7 pages via LinkedIn's public guest updates feed. Posts by members that the company features carry that member as the author.\n**Cost:** 1 credit per live request.\n**Cache hits cost 0 credits.**\nFailed and empty responses are never charged.",
         "operationId": "linkedin_companyPosts",
         "tags": [
           "linkedin"
@@ -26006,6 +26036,15 @@
             "required": true,
             "schema": {
               "description": "Company URL (linkedin.com/company/...) or the company slug",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "description": "Pagination cursor from the previous response (up to 7 pages)",
               "type": "string"
             }
           },
@@ -26054,6 +26093,329 @@
                       },
                       "required": [
                         "items"
+                      ]
+                    },
+                    "pagination": {
+                      "type": "object",
+                      "properties": {
+                        "cursor": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "hasMore": {
+                          "type": "boolean"
+                        }
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "platform": {
+                          "type": "string"
+                        },
+                        "endpoint": {
+                          "type": "string"
+                        },
+                        "creditsCharged": {
+                          "type": "number",
+                          "description": "Always 0 on a cache hit, an error, or an empty result."
+                        },
+                        "cached": {
+                          "type": "boolean"
+                        },
+                        "cacheAgeSeconds": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "durationMs": {
+                          "type": "number"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "platform",
+                        "endpoint",
+                        "creditsCharged",
+                        "cached",
+                        "durationMs",
+                        "requestId"
+                      ]
+                    },
+                    "raw": {
+                      "description": "The untouched upstream payload. Present only with ?include_raw=true."
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request. Not charged"
+          },
+          "401": {
+            "description": "missing_api_key / invalid_api_key / revoked_api_key. Never a billing error"
+          },
+          "402": {
+            "description": "insufficient_credits. The key is valid, the balance is not"
+          },
+          "429": {
+            "description": "daily_cap_exceeded or rate_limited (hourly calls to servers you named outside our known list). Not charged"
+          },
+          "501": {
+            "description": "not_configured. This deployment is not set up to serve this endpoint. Not charged."
+          },
+          "502": {
+            "description": "upstream_schema_drift. Not charged"
+          },
+          "503": {
+            "description": "upstream_unavailable. We could not get this from the platform. Not charged"
+          },
+          "504": {
+            "description": "upstream_timeout. Not charged"
+          }
+        }
+      }
+    },
+    "/v1/linkedin/job": {
+      "get": {
+        "summary": "Job details",
+        "description": "One public LinkedIn job posting: full description, company, location, employment type, seniority level, job function, industries, and whether applications are open.\n**Cost:** 1 credit per live request.\n**Cache hits cost 0 credits.**\nFailed and empty responses are never charged.",
+        "operationId": "linkedin_job",
+        "tags": [
+          "linkedin"
+        ],
+        "x-credit-cost": 1,
+        "x-render-credit-multiplier": 3,
+        "x-cacheable": true,
+        "x-batchable": true,
+        "x-subscribable": true,
+        "x-min-interval-seconds": 3600,
+        "x-suggested-interval-seconds": 21600,
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "description": "LinkedIn /jobs/view/... URL or numeric job id",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cache_max_age",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "include_raw",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "security": [
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "platform": {
+                          "type": "string",
+                          "enum": [
+                            "youtube",
+                            "instagram",
+                            "facebook",
+                            "twitter",
+                            "tiktok",
+                            "linkedin",
+                            "reddit",
+                            "threads",
+                            "bluesky",
+                            "truthsocial",
+                            "mastodon",
+                            "snapchat",
+                            "kwai",
+                            "pinterest",
+                            "rumble",
+                            "bitchute",
+                            "odysee",
+                            "peertube",
+                            "twitch",
+                            "kick",
+                            "spotify",
+                            "apple-music",
+                            "soundcloud",
+                            "deezer",
+                            "github",
+                            "google",
+                            "amazon",
+                            "walmart",
+                            "ebay",
+                            "redfin",
+                            "zillow",
+                            "linktree",
+                            "komi",
+                            "pillar",
+                            "linkbio",
+                            "linkme",
+                            "telegram",
+                            "dailymotion",
+                            "okru",
+                            "streamable",
+                            "vimeo",
+                            "mixcloud",
+                            "bilibili",
+                            "flickr",
+                            "substack",
+                            "mashable",
+                            "hackernews"
+                          ]
+                        },
+                        "id": {
+                          "description": "Identifier for the posting. Where the source shows none, this is the posting URL.",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "title": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "company": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "location": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "via": {
+                          "description": "The job board the posting was listed through, as in \"via LinkedIn\".",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "description": {
+                          "description": "Snippet of the job description shown with the result.",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "url": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "tags": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "postedAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "fetchedAt": {
+                          "description": "When this record was retrieved, as an ISO 8601 timestamp.",
+                          "type": "string"
+                        },
+                        "employmentType": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "seniorityLevel": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "jobFunction": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "industries": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "acceptingApplications": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "companyUrl": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "platform",
+                        "id",
+                        "title",
+                        "company",
+                        "location",
+                        "via",
+                        "description",
+                        "url",
+                        "tags",
+                        "postedAt",
+                        "fetchedAt",
+                        "employmentType",
+                        "seniorityLevel",
+                        "jobFunction",
+                        "industries",
+                        "acceptingApplications",
+                        "companyUrl"
                       ]
                     },
                     "pagination": {
@@ -26514,6 +26876,237 @@
                     },
                     "data": {
                       "$ref": "#/components/schemas/Creator"
+                    },
+                    "pagination": {
+                      "type": "object",
+                      "properties": {
+                        "cursor": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "hasMore": {
+                          "type": "boolean"
+                        }
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "platform": {
+                          "type": "string"
+                        },
+                        "endpoint": {
+                          "type": "string"
+                        },
+                        "creditsCharged": {
+                          "type": "number",
+                          "description": "Always 0 on a cache hit, an error, or an empty result."
+                        },
+                        "cached": {
+                          "type": "boolean"
+                        },
+                        "cacheAgeSeconds": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "durationMs": {
+                          "type": "number"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "platform",
+                        "endpoint",
+                        "creditsCharged",
+                        "cached",
+                        "durationMs",
+                        "requestId"
+                      ]
+                    },
+                    "raw": {
+                      "description": "The untouched upstream payload. Present only with ?include_raw=true."
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request. Not charged"
+          },
+          "401": {
+            "description": "missing_api_key / invalid_api_key / revoked_api_key. Never a billing error"
+          },
+          "402": {
+            "description": "insufficient_credits. The key is valid, the balance is not"
+          },
+          "429": {
+            "description": "daily_cap_exceeded or rate_limited (hourly calls to servers you named outside our known list). Not charged"
+          },
+          "501": {
+            "description": "not_configured. This deployment is not set up to serve this endpoint. Not charged."
+          },
+          "502": {
+            "description": "upstream_schema_drift. Not charged"
+          },
+          "503": {
+            "description": "upstream_unavailable. We could not get this from the platform. Not charged"
+          },
+          "504": {
+            "description": "upstream_timeout. Not charged"
+          }
+        }
+      }
+    },
+    "/v1/linkedin/search/jobs": {
+      "get": {
+        "summary": "Search jobs",
+        "description": "Search public LinkedIn guest job listings by keyword, location, recency, and numeric company id. Job type, experience level, and remote/hybrid filters are not exposed on LinkedIn’s public guest surface.\n**Cost:** 1 credit per live request.\n**Cache hits cost 0 credits.**\nFailed and empty responses are never charged.",
+        "operationId": "linkedin_searchJobs",
+        "tags": [
+          "linkedin"
+        ],
+        "x-credit-cost": 1,
+        "x-render-credit-multiplier": 3,
+        "x-cacheable": true,
+        "x-batchable": false,
+        "x-subscribable": false,
+        "x-min-interval-seconds": 3600,
+        "x-suggested-interval-seconds": 86400,
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "description": "Job search keyword or phrase",
+              "type": "string"
+            }
+          },
+          {
+            "name": "location",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "description": "City, region, or country",
+              "type": "string"
+            }
+          },
+          {
+            "name": "date_posted",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "description": "Filter to jobs posted in the last 24 hours or week",
+              "type": "string",
+              "enum": [
+                "last-24-hours",
+                "last-week"
+              ]
+            }
+          },
+          {
+            "name": "company_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "description": "Numeric LinkedIn company id",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "description": "Pagination offset from the previous response (maximum 990)",
+              "type": "string"
+            }
+          },
+          {
+            "name": "job_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "description": "Unsupported on public guest search; returns 400",
+              "type": "string"
+            }
+          },
+          {
+            "name": "experience_level",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "description": "Unsupported on public guest search; returns 400",
+              "type": "string"
+            }
+          },
+          {
+            "name": "work_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "description": "Unsupported on public guest search; returns 400",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cache_max_age",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "include_raw",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "security": [
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/JobPosting"
+                          }
+                        }
+                      },
+                      "required": [
+                        "items"
+                      ]
                     },
                     "pagination": {
                       "type": "object",
@@ -38843,6 +39436,10 @@
                             "null"
                           ]
                         },
+                        "linkUrl": {
+                          "description": "The page this post links to, when it is a link post. Absent on a post with no link.",
+                          "type": "string"
+                        },
                         "title": {
                           "type": [
                             "string",
@@ -39258,6 +39855,10 @@
                                   "string",
                                   "null"
                                 ]
+                              },
+                              "linkUrl": {
+                                "description": "The page this post links to, when it is a link post. Absent on a post with no link.",
+                                "type": "string"
                               },
                               "title": {
                                 "type": [
@@ -47426,7 +48027,7 @@
     "/v1/tiktok/video": {
       "get": {
         "summary": "Video or photo-post details",
-        "description": "Full public metadata for one TikTok: caption, hashtags, mentions, author, sound, duration, and view/like/comment/share counts. Photo posts return every image in `mediaUrls`. Accepts a full URL, a share link (vm.tiktok.com), or a numeric video id.\n**Cost:** 1 credit per live request.\n**Cache hits cost 0 credits.**\nFailed and empty responses are never charged.",
+        "description": "Full public metadata for one TikTok video or photo post: caption, video/image `mediaUrls`, hashtags, mentions, author, sound, duration, and view/like/comment/share counts. Accepts a full URL, a share link (vm.tiktok.com), or a numeric video id.\n**Cost:** 1 credit per live request.\n**Cache hits cost 0 credits.**\nFailed and empty responses are never charged.",
         "operationId": "tiktok_video",
         "tags": [
           "tiktok"
@@ -53375,7 +53976,239 @@
                       "const": true
                     },
                     "data": {
-                      "$ref": "#/components/schemas/Post"
+                      "type": "object",
+                      "properties": {
+                        "platform": {
+                          "type": "string",
+                          "enum": [
+                            "youtube",
+                            "instagram",
+                            "facebook",
+                            "twitter",
+                            "tiktok",
+                            "linkedin",
+                            "reddit",
+                            "threads",
+                            "bluesky",
+                            "truthsocial",
+                            "mastodon",
+                            "snapchat",
+                            "kwai",
+                            "pinterest",
+                            "rumble",
+                            "bitchute",
+                            "odysee",
+                            "peertube",
+                            "twitch",
+                            "kick",
+                            "spotify",
+                            "apple-music",
+                            "soundcloud",
+                            "deezer",
+                            "github",
+                            "google",
+                            "amazon",
+                            "walmart",
+                            "ebay",
+                            "redfin",
+                            "zillow",
+                            "linktree",
+                            "komi",
+                            "pillar",
+                            "linkbio",
+                            "linkme",
+                            "telegram",
+                            "dailymotion",
+                            "okru",
+                            "streamable",
+                            "vimeo",
+                            "mixcloud",
+                            "bilibili",
+                            "flickr",
+                            "substack",
+                            "mashable",
+                            "hackernews"
+                          ]
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "description": "What kind of post this is. `short` and `reel` are short-form video formats, `live` is a live stream or a recording of one, `carousel` holds several images or videos, `audio` is a music track, `album` is an album, `episode` is a podcast episode, and `unknown` covers anything else.",
+                          "type": "string",
+                          "enum": [
+                            "video",
+                            "short",
+                            "image",
+                            "carousel",
+                            "text",
+                            "live",
+                            "story",
+                            "reel",
+                            "audio",
+                            "album",
+                            "episode",
+                            "unknown"
+                          ]
+                        },
+                        "url": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "linkUrl": {
+                          "description": "The page this post links to, when it is a link post. Absent on a post with no link.",
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "text": {
+                          "description": "The post's text: a caption, a description or the message body.",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "authorId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "authorHandle": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "authorName": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "thumbnailUrl": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "mediaUrls": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "durationSeconds": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "viewCount": {
+                          "description": "Views. Null means the platform did not expose a count, which is not the same as zero.",
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "likeCount": {
+                          "description": "Likes, or the platform's nearest equivalent. Null means not exposed, not zero.",
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "commentCount": {
+                          "description": "Comments. Null means not exposed, not zero.",
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "shareCount": {
+                          "description": "Shares, reposts, or the platform's nearest equivalent. Null means not exposed, not zero.",
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "hashtags": {
+                          "description": "Hashtags or the platform's own topic tags, without the leading #.",
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "mentions": {
+                          "description": "Handles mentioned in the post text, without the leading @.",
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "taggedUsers": {
+                          "description": "Usernames tagged in the media itself, as distinct from `mentions`, which come from the caption text. Absent when the platform does not report tags; an empty array means it reports none.",
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "isSponsored": {
+                          "description": "Whether the platform labels the post as an ad, promoted content or a paid partnership.",
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "publishedAt": {
+                          "description": "When the post was published. Usually an ISO 8601 timestamp; some platforms expose only a date or relative text such as \"3 days ago\".",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "fetchedAt": {
+                          "description": "When this record was fetched from the platform, as an ISO 8601 timestamp. A cached response keeps the time of the original fetch.",
+                          "type": "string"
+                        },
+                        "keywords": {
+                          "description": "The tags the creator entered for the video. Empty when it has none. Separate from `hashtags`, which are read from the description.",
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "platform",
+                        "id",
+                        "type",
+                        "url",
+                        "title",
+                        "text",
+                        "authorId",
+                        "authorHandle",
+                        "authorName",
+                        "thumbnailUrl",
+                        "mediaUrls",
+                        "durationSeconds",
+                        "viewCount",
+                        "likeCount",
+                        "commentCount",
+                        "shareCount",
+                        "hashtags",
+                        "mentions",
+                        "isSponsored",
+                        "publishedAt",
+                        "fetchedAt",
+                        "keywords"
+                      ]
                     },
                     "pagination": {
                       "type": "object",

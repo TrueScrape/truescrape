@@ -69,9 +69,12 @@ A target with `status: "failed"` and `upstream_unavailable` is transient: retry
 it once with a single call. A video with no captions comes back empty and
 costs nothing: list it under "No transcript", do not retry it.
 
-**MCP instead of the CLI:** the same calls are the tools `youtube_channelVideos`
-(`handle`), `youtube_search` (`query`) and `youtube_transcript` (`url`), each
-with `cache_max_age: "7d"`. Call `youtube_transcript` once per video.
+**MCP instead of the CLI (OAuth 2.1 or `x-api-key`):** the same calls are the
+tools `youtube_channelVideos` (`handle`), `youtube_search` (`query`) and
+`youtube_transcript` (`url`), each with `cache_max_age: "7d"`. Include `youtube`
+in `?platforms=` or reach them via `explore_tools` + `call_tool`. Call
+`youtube_transcript` once per video over MCP (use the CLI batch command when
+pulling larger batches with an API key).
 
 **3. Read for the brief.** For each transcript: the first ~60 seconds of cues
 (the hook), the main claims or story beats, and anything on the user's topic.

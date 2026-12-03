@@ -63,9 +63,9 @@ agents.
 | **Agent skill** | `npx skills add TrueScrape/truescrape` | Teaching Claude Code, Cursor, Codex, Copilot, Gemini CLI or Windsurf how to use the API well |
 
 <!-- catalogue:start -->
-**259 endpoints across 52 platforms**, generated from the live API on 2026-11-04.
+**261 endpoints across 52 platforms**, generated from the live API on 2026-12-03.
 
-tiktok (28) · facebook (22) · instagram (19) · youtube (17) · deezer (11) · github (10) · reddit (9) · google (8) · linkedin (8) · mixcloud (8) · peertube (7) · spotify (7) · twitter (6) · dailymotion (5) · odysee (5) · rumble (5) · substack (5) · threads (5) · amazon (4) · apple-music (4) · bitchute (4) · bluesky (4) · mastodon (4) · pinterest (4) · redfin (4) · twitch (4) · walmart (4) · kwai (3) · snapchat (3) · soundcloud (3) · telegram (3) · truthsocial (3) · zillow (3) · ebay (2) · bilibili (1) · flickr (1) · hackernews (1) · identity (1) · inference (1) · kick (1) · komi (1) · linkbio (1) · linkme (1) · linktree (1) · mashable (1) · milkshake (1) · okru (1) · pillar (1) · solo (1) · streamable (1) · taplink (1) · vimeo (1)
+tiktok (28) · facebook (22) · instagram (19) · youtube (17) · deezer (11) · github (10) · linkedin (10) · reddit (9) · google (8) · mixcloud (8) · peertube (7) · spotify (7) · twitter (6) · dailymotion (5) · odysee (5) · rumble (5) · substack (5) · threads (5) · amazon (4) · apple-music (4) · bitchute (4) · bluesky (4) · mastodon (4) · pinterest (4) · redfin (4) · twitch (4) · walmart (4) · kwai (3) · snapchat (3) · soundcloud (3) · telegram (3) · truthsocial (3) · zillow (3) · ebay (2) · bilibili (1) · flickr (1) · hackernews (1) · identity (1) · inference (1) · kick (1) · komi (1) · linkbio (1) · linkme (1) · linktree (1) · mashable (1) · milkshake (1) · okru (1) · pillar (1) · solo (1) · streamable (1) · taplink (1) · vimeo (1)
 <!-- catalogue:end -->
 
 Get a key at [truescrape.com/dashboard](https://truescrape.com/dashboard).
@@ -254,6 +254,9 @@ full endpoint table generated from the live API. Workflow skills build on it:
 | [`market-scan`](skills/market-scan/SKILL.md) | A question about a category, across social posts and Amazon and Walmart search |
 | [`video-to-content-brief`](skills/video-to-content-brief/SKILL.md) | Turns a sample of YouTube videos into a source-linked brief: themes, hooks and new angles |
 | [`competitor-content-audit`](skills/competitor-content-audit/SKILL.md) | Compares the same recent sample of uploads across 2 to 5 YouTube channels |
+| [`short-form-creator-audit`](skills/short-form-creator-audit/SKILL.md) | Audits Instagram, TikTok, or Threads profiles and a stated sample of recent Reels/posts |
+| [`creator-footprint-lookup`](skills/creator-footprint-lookup/SKILL.md) | Maps verified cross-platform profiles and separates unverified handle candidates |
+| [`audience-comment-mining`](skills/audience-comment-mining/SKILL.md) | Clusters recurring questions, objections, and requests from YouTube, TikTok, Instagram, or Reddit comments |
 
 Each states its cost and that its sample is a sample, and keeps a link to the
 source beside every claim.

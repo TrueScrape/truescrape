@@ -42,10 +42,11 @@ truescrape monitors create "Acme" --manual --agent claude-code --json
 truescrape monitors check <monitorId> --json
 ```
 
-Over MCP: `find_mentions` (`term`, `platforms`), `list_monitors`,
-`get_monitor_mentions` (`monitor_id`, `unread_only`, `query`), `create_monitor`
-(`term`, `schedule: "manual"`, `agent`) and `check_monitor` (`monitor_id`). Call
-them directly: `call_tool` cannot run them.
+Over MCP (OAuth 2.1 Google Sign-In or `x-api-key`): `find_mentions` (`term`,
+`platforms`), `list_monitors`, `get_monitor_mentions` (`monitor_id`, `unread_only`,
+`query`), `create_monitor` (`term`, `schedule: "manual"`, `agent`) and
+`check_monitor` (`monitor_id`). Monitor tools always load in `tools/list` even
+when `?platforms=` is set; call them directly, because `call_tool` cannot run them.
 
 **Running it regularly** is the client's job: a Claude Code routine, or cron running
 the CLI.

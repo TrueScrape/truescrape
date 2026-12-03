@@ -35,8 +35,10 @@ npx truescrape youtube channel-videos --handle @a --tab shorts --cache-max-age 7
 npx truescrape youtube video --url <videoId> --cache-max-age 7d
 ```
 
-MCP: the same calls are `youtube_channel` (`handle`), `youtube_channelVideos`
-(`handle`, `tab`) and `youtube_video` (`url`), each with `cache_max_age: "7d"`.
+MCP (OAuth 2.1 Google Sign-In or `x-api-key`): the same calls are
+`youtube_channel` (`handle`), `youtube_channelVideos` (`handle`, `tab`) and
+`youtube_video` (`url`), each with `cache_max_age: "7d"`. Include `youtube` in
+`?platforms=` or reach them via `explore_tools` + `call_tool`.
 
 ## Method
 

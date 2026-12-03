@@ -57,11 +57,12 @@ truescrape monitors list --json
 truescrape monitors delete <monitorId>
 ```
 
-Over MCP these are `create_monitor` (`term`, `platforms: []`, `accounts:
-[{platform, handle}]`, `schedule: "manual"`, `agent`), `check_monitor`
-(`monitor_id`), `get_monitor_mentions` (`monitor_id`, `unread_only: true`),
-`list_monitors` and `delete_monitor`. Call them directly: `call_tool` cannot run
-them.
+Over MCP (authenticated via OAuth 2.1 Google Sign-In or `x-api-key`) these are
+`create_monitor` (`term`, `platforms: []`, `accounts: [{platform, handle}]`,
+`schedule: "manual"`, `agent`), `check_monitor` (`monitor_id`),
+`get_monitor_mentions` (`monitor_id`, `unread_only: true`), `list_monitors` and
+`delete_monitor`. Monitor tools always load in `tools/list` even when
+`?platforms=` is set; call them directly, because `call_tool` cannot run them.
 
 ## What changed since last time
 

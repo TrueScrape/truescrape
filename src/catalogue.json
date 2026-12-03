@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-04T01:45:46.847Z",
+  "generatedAt": "2026-12-03T19:38:00.102Z",
   "source": "https://api.truescrape.com/openapi.json",
   "endpoints": [
     {
@@ -392,7 +392,7 @@
       "action": "video",
       "path": "/v1/bilibili/video",
       "summary": "Video files and details",
-      "description": "A public Bilibili video's mp4 address (up to 720p), description, tags, duration and first frame. For a multi-part video, `?p=` in the URL selects the part. The title, the uploader, the counts and the upload date are null. The mp4 address expires 2 hours after it is issued.",
+      "description": "A public Bilibili video's mp4 address and duration, from a bilibili.com or bilibili.tv link. On bilibili.com the file is up to 720p, the response adds the description, tags and first frame, and for a multi-part video `?p=` in the URL selects the part. On bilibili.tv the file is 360p. The title, the uploader, the counts and the upload date are null. The mp4 address expires 2 hours after it is issued.",
       "credits": 1,
       "cacheable": true,
       "batchable": true,
@@ -403,7 +403,7 @@
           "flag": "url",
           "type": "string",
           "required": true,
-          "description": "BV id (BV1GJ411x7h7) or a bilibili.com/video/BV… URL"
+          "description": "BV id (BV1GJ411x7h7), a bilibili.com/video/BV… URL, or a bilibili.tv/video/<id> URL"
         },
         {
           "name": "cache_max_age",
@@ -3852,7 +3852,7 @@
       "action": "find-social-profiles",
       "path": "/v1/find-social-profiles",
       "summary": "Find a creator's other social profiles",
-      "description": "Starts from one public profile and reports the other accounts that profile can be shown to own: profiles it links to directly, profiles reached through a recognised link-in-bio page (Linktree, Komi, Pillar, Lnk.Bio, LinkMe), and same-handle accounts on the other supported platforms that link back to the source or share a website only the owner controls. Covers Instagram, TikTok, YouTube, X and Facebook. A same-handle account with no corroboration is reported under `candidates`, never as a profile: the handle matching is a fact handed over, not a claim. There is no search-engine discovery and no display-name matching; neither is evidence of ownership. Every result carries the evidence type it rests on. Each entry in `failures` carries the inner error’s `code` and `message`, so \"we checked and found nothing\" (`upstream_not_found`, `empty_result`) stays distinguishable from \"we could not check\" (`upstream_unavailable`, `not_configured`); only the second kind sets `partial`. Not covered: any platform outside the five, and links a creator has not published. An X/Twitter source can only be resolved by same-handle probing, because X exposes no bio links at all to a logged-out caller. The 20-second budget stops the composite scheduling new inner fetches; it does not abort one already in flight, so a slow leg is reported as a timeout while its request finishes unread. Link-in-bio expansion is verified against fixtures only, because no channel sampled live from our network published a link-in-bio URL to expand. A `partial: true` answer is cached for the same seven days as a complete one, so pass `cache_max_age=0` to refetch after a transient failure rather than being served the gap for a week. Pricing is per source checked: the 10 credits buy the legs this call runs (the starting profile, each link-in-bio page expanded, and each same-handle probe), and a leg listed in `unchecked` is not charged for, so a partial answer costs `ceil(10 x legs answered / legs attempted)` and never more than 10. **Any response with an empty `profiles` AND an empty `candidates` costs nothing at all**, whatever `unchecked` says: an answer carrying no account has delivered nothing to charge for, and the `unchecked` disclosure ships free. When every leg was checked and none carries another account that free answer is an `empty_result`; when nothing beyond the starting profile could be checked it is an error, because \"no other accounts\" would then be a fact we did not establish.",
+      "description": "Find verified cross-platform accounts and username candidates starting from one public profile on Instagram, TikTok, YouTube, X, or Facebook. Expands direct bio links and link-in-bio pages (Linktree, Komi, Pillar, Lnk.Bio, LinkMe) into `profiles` with evidence; uncorroborated same-handle accounts sit in `candidates`. Unchecked legs in `failures` carry no charge, and empty answers are free; pass `cache_max_age=0` to retry a `partial: true` result.",
       "credits": 10,
       "cacheable": true,
       "batchable": true,
@@ -4034,7 +4034,7 @@
       "action": "hashtag-posts",
       "path": "/v1/instagram/hashtag-posts",
       "summary": "Posts under a hashtag",
-      "description": "Posts carrying a hashtag. `tab=top` is Instagram's ranking (one fixed page, no cursor); `tab=recent` is chronological and paginates. Falls back to the server-rendered tag page when the JSON surface declines, which returns the top grid only. Set `extra_fetch=true` to fill each post's publish date, like and comment counts and caption from its own page: 1 credit per item fetched, up to the page size.",
+      "description": "Posts carrying a hashtag: the top posts Instagram shows a logged-out visitor on the tag page, one page with no cursor. `tab=recent` returns the same top posts, because Instagram serves its chronological list only to signed-in viewers. Instagram shows some tags only to signed-in viewers; those answer that the tag is not publicly available, and are not charged. Set `extra_fetch=true` to fill each post's publish date, like and comment counts and caption from its own page: 1 credit per item fetched, up to the page size.",
       "credits": 1,
       "cacheable": true,
       "batchable": true,
@@ -4057,14 +4057,14 @@
             "recent"
           ],
           "default": "top",
-          "description": "Instagram's ranking, or chronological"
+          "description": "Kept for compatibility: both return the top posts"
         },
         {
           "name": "cursor",
           "flag": "cursor",
           "type": "string",
           "required": false,
-          "description": "`pagination.cursor` from a previous response. `recent` only"
+          "description": "Ignored: the tag page has no further page for a logged-out visitor"
         },
         {
           "name": "cache_max_age",
@@ -4166,7 +4166,7 @@
       "action": "post",
       "path": "/v1/instagram/post",
       "summary": "Post or reel details",
-      "description": "One public post, reel or carousel with its caption, media URLs and engagement counts. Falls back to Instagram's public embed payload when the web client's persisted query is unavailable, so a Meta client release degrades this rather than breaking it. Play counts arrive in this same request, so there is no second fetch to skip and no play-count parameter to pass.",
+      "description": "One public post, reel or carousel with its caption, video/image `mediaUrls` (for playback or download) and engagement counts. Falls back to Instagram's public embed payload when the web client's persisted query is unavailable, so a Meta client release degrades this rather than breaking it. Play counts arrive in this same request, so there is no second fetch to skip and no play-count parameter to pass.",
       "credits": 1,
       "cacheable": true,
       "batchable": true,
@@ -5129,7 +5129,7 @@
       "action": "company-posts",
       "path": "/v1/linkedin/company/posts",
       "summary": "Company posts",
-      "description": "Recent posts from a company page, with reaction and comment counts. Read from the company page itself: LinkedIn's dedicated /posts/ tab is behind the sign-in wall, but the same updates render on the public page. That caps the result at roughly the last ten posts. There is no logged-out pagination, so `hasMore` is always false. Posts by members that the company features carry that member as the author.",
+      "description": "Recent posts from a company page, with reaction and comment counts. Supports pagination up to 7 pages via LinkedIn's public guest updates feed. Posts by members that the company features carry that member as the author.",
       "credits": 1,
       "cacheable": true,
       "batchable": true,
@@ -5141,6 +5141,46 @@
           "type": "string",
           "required": true,
           "description": "Company URL (linkedin.com/company/...) or the company slug"
+        },
+        {
+          "name": "cursor",
+          "flag": "cursor",
+          "type": "string",
+          "required": false,
+          "description": "Pagination cursor from the previous response (up to 7 pages)"
+        },
+        {
+          "name": "cache_max_age",
+          "flag": "cache-max-age",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "include_raw",
+          "flag": "include-raw",
+          "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "linkedin.job",
+      "platform": "linkedin",
+      "action": "job",
+      "path": "/v1/linkedin/job",
+      "summary": "Job details",
+      "description": "One public LinkedIn job posting: full description, company, location, employment type, seniority level, job function, industries, and whether applications are open.",
+      "credits": 1,
+      "cacheable": true,
+      "batchable": true,
+      "constraints": [],
+      "params": [
+        {
+          "name": "url",
+          "flag": "url",
+          "type": "string",
+          "required": true,
+          "description": "LinkedIn /jobs/view/... URL or numeric job id"
         },
         {
           "name": "cache_max_age",
@@ -5240,6 +5280,92 @@
           "type": "string",
           "required": true,
           "description": "Profile URL (linkedin.com/in/...) or the profile slug"
+        },
+        {
+          "name": "cache_max_age",
+          "flag": "cache-max-age",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "include_raw",
+          "flag": "include-raw",
+          "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "linkedin.searchJobs",
+      "platform": "linkedin",
+      "action": "search-jobs",
+      "path": "/v1/linkedin/search/jobs",
+      "summary": "Search jobs",
+      "description": "Search public LinkedIn guest job listings by keyword, location, recency, and numeric company id. Job type, experience level, and remote/hybrid filters are not exposed on LinkedIn’s public guest surface.",
+      "credits": 1,
+      "cacheable": true,
+      "batchable": false,
+      "constraints": [],
+      "params": [
+        {
+          "name": "query",
+          "flag": "query",
+          "type": "string",
+          "required": true,
+          "description": "Job search keyword or phrase"
+        },
+        {
+          "name": "location",
+          "flag": "location",
+          "type": "string",
+          "required": false,
+          "description": "City, region, or country"
+        },
+        {
+          "name": "date_posted",
+          "flag": "date-posted",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "last-24-hours",
+            "last-week"
+          ],
+          "description": "Filter to jobs posted in the last 24 hours or week"
+        },
+        {
+          "name": "company_id",
+          "flag": "company-id",
+          "type": "string",
+          "required": false,
+          "description": "Numeric LinkedIn company id"
+        },
+        {
+          "name": "cursor",
+          "flag": "cursor",
+          "type": "string",
+          "required": false,
+          "description": "Pagination offset from the previous response (maximum 990)"
+        },
+        {
+          "name": "job_type",
+          "flag": "job-type",
+          "type": "string",
+          "required": false,
+          "description": "Unsupported on public guest search; returns 400"
+        },
+        {
+          "name": "experience_level",
+          "flag": "experience-level",
+          "type": "string",
+          "required": false,
+          "description": "Unsupported on public guest search; returns 400"
+        },
+        {
+          "name": "work_type",
+          "flag": "work-type",
+          "type": "string",
+          "required": false,
+          "description": "Unsupported on public guest search; returns 400"
         },
         {
           "name": "cache_max_age",
@@ -9894,7 +10020,7 @@
       "action": "video",
       "path": "/v1/tiktok/video",
       "summary": "Video or photo-post details",
-      "description": "Full public metadata for one TikTok: caption, hashtags, mentions, author, sound, duration, and view/like/comment/share counts. Photo posts return every image in `mediaUrls`. Accepts a full URL, a share link (vm.tiktok.com), or a numeric video id.",
+      "description": "Full public metadata for one TikTok video or photo post: caption, video/image `mediaUrls`, hashtags, mentions, author, sound, duration, and view/like/comment/share counts. Accepts a full URL, a share link (vm.tiktok.com), or a numeric video id.",
       "credits": 1,
       "cacheable": true,
       "batchable": true,

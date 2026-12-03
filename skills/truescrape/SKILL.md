@@ -13,11 +13,12 @@ Three ways in, all serving the same endpoints with the same billing:
 
 - **HTTP**: `GET https://api.truescrape.com/v1/<platform>/<action>?...`
 - **CLI**: `npx truescrape <platform> <action> --flag value`
-- **MCP**: `POST https://api.truescrape.com/mcp`, discoverable at `/.well-known/mcp`
+- **MCP**: `POST https://api.truescrape.com/mcp`, discoverable at `/.well-known/mcp` (pass `?platforms=youtube,instagram,...` as query parameters to limit loaded tools, and use `explore_tools` + `call_tool` for anything else)
 
 **Auth:** the header `x-api-key: $TRUESCRAPE_API_KEY` on every request. Keys
 are at https://truescrape.com/dashboard. The MCP endpoint also accepts a browser
-sign-in (OAuth 2.1) with no key; that token works on `/mcp` only, not the HTTP API.
+sign-in (OAuth 2.1 with Google Sign-In, no API key needed); that token works on
+`/mcp` only, not the HTTP API.
 **Base URL:** `TRUESCRAPE_BASE_URL`, default `https://api.truescrape.com`.
 The CLI reads both variables; `truescrape auth login` stores a key instead.
 
@@ -169,8 +170,8 @@ first check. **The first check is the baseline:** it charges, stores what is the
 nothing can be new yet. Read `notes` on a check response, which say when an empty answer
 does not mean nothing happened.
 
-**Reading.** `--unread` returns what this API key has not read and marks it read, so two
-keys read independently. `--query` searches the stored text. `--monitor` narrows to one.
+**Reading.** `--unread` returns what this credential has not read and marks it read, so two
+keys or OAuth clients read independently. `--query` searches the stored text. `--monitor` narrows to one.
 `--platform`, `--source` (mention or account) and `--since` (24h, 7d or an ISO time) filter
 what is stored, as `platform`, `source` and `since` do on `get_monitor_mentions`. A search or
 filter marks nothing read, so what it skipped is still unread.
@@ -337,7 +338,7 @@ LinkedIn's under `/v1/linkedin/ads/search`.
 ## Endpoint catalogue
 
 <!-- catalogue:start -->
-259 endpoints across 52 platforms, generated from the live API on 2026-11-04.
+261 endpoints across 52 platforms, generated from the live API on 2026-12-03.
 
 ### amazon (4)
 
@@ -543,7 +544,7 @@ LinkedIn's under `/v1/linkedin/ads/search`.
 |---|---|---|---|
 | `GET /v1/linkbio` | `truescrape linkbio page --url` | 1 | Lnk.Bio page |
 
-### linkedin (8)
+### linkedin (10)
 
 | Endpoint | CLI | Credits | What it returns |
 |---|---|---|---|
@@ -551,9 +552,11 @@ LinkedIn's under `/v1/linkedin/ads/search`.
 | `GET /v1/linkedin/ads/search` | `truescrape linkedin ads-search` | 1 | Search ads |
 | `GET /v1/linkedin/company` | `truescrape linkedin company --url` | 1 | Company page |
 | `GET /v1/linkedin/company/posts` | `truescrape linkedin company-posts --url` | 1 | Company posts |
+| `GET /v1/linkedin/job` | `truescrape linkedin job --url` | 1 | Job details |
 | `GET /v1/linkedin/post` | `truescrape linkedin post --url` | 1 | Post details |
 | `GET /v1/linkedin/post/transcript` | `truescrape linkedin post-transcript --url` | 1 | Post transcript |
 | `GET /v1/linkedin/profile` | `truescrape linkedin profile --url` | 1 | Person's profile |
+| `GET /v1/linkedin/search/jobs` | `truescrape linkedin search-jobs --query` | 1 | Search jobs |
 | `GET /v1/linkedin/search/posts` | `truescrape linkedin search-posts --query` | 1 | Search posts |
 
 ### linkme (1)
